@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CloudLab | Вейп-шоп</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0515;
+            font-family: 'Segoe UI', system-ui, -apple-system, 'Inter', sans-serif;
+            color: #f3eaff;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 40% 50%, #1f0c2e, #080110 80%);
+            z-index: -2;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-radial-gradient(circle at 20% 40%, rgba(180, 70, 255, 0.08) 0px, rgba(180, 70, 255, 0.08) 2px, transparent 2px, transparent 12px);
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 20px 50px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #a55eff40;
+        }
+
+        .logo h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #e9aaff, #c77dff, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo p {
+            font-size: 0.75rem;
+            color: #bf9eff;
+        }
+        .admin-lock, .cart-icon {
+            background: #1e102b;
+            border: 1px solid #b77eff;
+            padding: 8px 20px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            display: inline-block;
+        }
+        .cart-icon {
+            margin-left: 10px;
+            background: #b84eff33;
+        }
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 24px;
+            margin: 40px 0 50px;
+        }
+
+        .cat-card {
+            background: rgba(25, 12, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 24px 16px;
+            text-align: center;
+            border: 1px solid #b77eff66;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .cat-card.active {
+            border: 2px solid #f0a3ff;
+            background: #2f1a4ecc;
+            box-shadow: 0 0 20px #b45eff;
+        }
+        .cat-card h2 {
+            font-size: 1.9rem;
+            letter-spacing: 1px;
+            color: #f0c5ff;
+        }
+        .cat-card .sub {
+            font-size: 0.85rem;
+            color: #c5a3ff;
+            margin-top: 8px;
+        }
+        .cat-card .badge {
+            display: inline-block;
+            background: #ff3b8c30;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            margin-top: 12px;
+        }
+
+        .products-section {
+            margin-top: 20px;
+        }
+        .section-title {
+            font-size: 1.7rem;
+            margin-bottom: 20px;
+            border-left: 5px solid #e56eff;
+            padding-left: 18px;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+        }
+        .product-card {
+            background: #150c22cc;
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 18px;
+            border: 1px solid #b471ff;
+            position: relative;
+        }
+        .product-card h3 {
+            font-size: 1.3rem;
+            color: #f2c2ff;
+        }
+        .price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffabda;
+            margin: 12px 0;
+        }
+        .add-to-cart {
+            background: #b84eff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            width: 100%;
+            margin-top: 5px;
+        }
+        .edit-btn-sm {
+            background: #402a60;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 60px;
+            color: white;
+            font-size: 0.7rem;
+            margin-top: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 380px;
+            max-width: 90vw;
+            height: 100%;
+            background: #120a20ee;
+            backdrop-filter: blur(20px);
+            border-left: 2px solid #b77eff;
+            z-index: 1001;
+            transition: 0.3s;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .cart-sidebar.open {
+            right: 0;
+        }
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #c97eff;
+        }
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #5a3a8a;
+        }
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #b77eff;
+            font-size: 1.3rem;
+        }
+        .order-form input, .order-form textarea {
+            width: 100%;
+            background: #2c1d42;
+            border: 1px solid #c27eff;
+            padding: 10px;
+            border-radius: 40px;
+            color: white;
+            margin: 8px 0;
+        }
+        .send-order-btn {
+            background: #ff66aa;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .close-cart {
+            background: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .admin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #07020fd9;
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .admin-overlay.open {
+            visibility: visible;
+            opacity: 1;
+        }
+        .admin-card {
+            background: #1d1130;
+            border-radius: 48px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid #ff9ef5;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .admin-card input, .admin-card select {
+            width: 100%;
+            background: #2c1d42;
+            border: 1px solid #c27eff;
+            padding: 12px;
+            border-radius: 60px;
+            color: white;
+            margin: 10px 0;
+        }
+        button {
+            background: #b45eff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            margin: 5px;
+            cursor: pointer;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            opacity: 0.6;
+            font-size: 0.75rem;
+        }
+        @media (max-width: 550px) {
+            .cat-card h2 { font-size: 1.3rem; }
+            .cart-sidebar { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar">
+        <div class="logo">
+            <h1>☁️ CloudLab</h1>
+            <p>Лаборатория вашего вкуса</p>
+        </div>
+        <div class="header-buttons">
+            <div class="cart-icon" id="openCartBtn">🛒 Корзина <span id="cartCount">0</span></div>
+            <div class="admin-lock" id="openAdminBtn">🔐 Админ</div>
+        </div>
+    </div>
+
+    <div id="categoriesGrid" class="categories-grid"></div>
+
+    <div class="products-section">
+        <div class="section-title" id="currentCategoryTitle"></div>
+        <div id="productsGrid" class="products-grid"></div>
+    </div>
+    <div class="footer">CloudLab — заказы уходят в Telegram</div>
+</div>
+
+<div id="cartSidebar" class="cart-sidebar">
+    <div class="cart-header">
+        <h3>🛍️ Ваш заказ</h3>
+        <span class="close-cart" id="closeCartBtn">✖️</span>
+    </div>
+    <div id="cartItemsList" class="cart-items"></div>
+    <div class="cart-total" id="cartTotal">Итого: 0р</div>
+    <div class="order-form">
+        <input type="text" id="customerName" placeholder="Ваше имя" required>
+        <input type="text" id="customerTelegram" placeholder="Ваш Telegram (username без @" required>
+        <textarea id="customerComment" placeholder="Комментарий к заказу" rows="2"></textarea>
+        <button id="sendOrderBtn" class="send-order-btn">📤 Отправить заказ в Telegram</button>
+    </div>
+</div>
+
+<div id="adminOverlay" class="admin-overlay">
+    <div class="admin-card">
+        <h3>⚙️ Панель управления</h3>
+        <input type="password" id="adminPasswordInput" placeholder="Пароль">
+        <button id="submitPasswordBtn">Войти</button>
+        <button id="closeAdminBtn">Закрыть</button>
+        <div id="adminContent" style="display:none; margin-top:20px;">
+            <h4>➕ Новая категория</h4>
+            <input type="text" id="newCatName" placeholder="Название">
+            <input type="text" id="newCatSub" placeholder="Подзаголовок">
+            <input type="text" id="newCatBadge" placeholder="Бейдж">
+            <button id="addCatBtn">Добавить категорию</button>
+            <hr>
+            <h4>📦 Добавить товар</h4>
+            <select id="catSelectForProduct"></select>
+            <input type="text" id="prodName" placeholder="Название товара">
+            <input type="text" id="prodPrice" placeholder="Цена">
+            <button id="addProdBtn">Добавить товар</button>
+            <hr>
+            <h4>✏️ Редактировать товар</h4>
+            <select id="editCatSelect"></select>
+            <select id="editProdSelect"></select>
+            <input type="text" id="editProdName" placeholder="Новое название">
+            <input type="text" id="editProdPrice" placeholder="Новая цена">
+            <button id="updateProdBtn">Обновить товар</button>
+            <button id="deleteProdBtn">Удалить товар</button>
+            <hr>
+            <h4>🗑 Удалить категорию</h4>
+            <select id="delCatSelect"></select>
+            <button id="delCatBtn">Удалить категорию</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== НАСТРОЙКИ TELEGRAM (ВАШИ ДАННЫЕ) ==========
+    const TELEGRAM_BOT_TOKEN = "8605974170:AAHna3Ms_0HKvDs5YSK-53x43fcajOcEzFM";
+    const TELEGRAM_CHAT_ID = "5673091328";
+    // =====================================================
+
+    // СТАРТОВЫЕ ДАННЫЕ
+    let shopData = {
+        categories: [
+            { name: "ХИДКОСТИ 50-70MG", sub: "50-70MG", badge: "Распродажа" },
+            { name: "ХИДКОСТИ 20-40MG", sub: "20-40MG", badge: "POD-СИСТЕМЫ" },
+            { name: "ОДНОРАЗКИ", sub: "Одноразки", badge: "СНЮС/ПАУЧИ" },
+            { name: "КАРТРИДЖИ ИСПАРИТЕЛИ", sub: "Картриджи/испарители", badge: "HARD MINT" },
+            { name: "РАЗНОЕ", sub: "Разное", badge: null }
+        ],
+        products: {
+            "ХИДКОСТИ 50-70MG": [
+                { name: "Fruit Monster 50mg", price: "22р" },
+                { name: "Nasty Juice 60mg", price: "25р" }
+            ],
+            "ХИДКОСТИ 20-40MG": [
+                { name: "Salt nic 20mg", price: "18р" }
+            ],
+            "ОДНОРАЗКИ": [
+                { name: "HQD Cuvie Plus", price: "35р" },
+                { name: "Elf Bar 1500", price: "40р" }
+            ],
+            "КАРТРИДЖИ ИСПАРИТЕЛИ": [
+                { name: "Катридж XROS 0.4 Ом", price: "12р" },
+                { name: "Испаритель Aeois Boost B100", price: "100р" }
+            ],
+            "РАЗНОЕ": [
+                { name: "Защитный чехол", price: "8р" }
+            ]
+        }
+    };
+
+    let currentCategory = "ХИДКОСТИ 50-70MG";
+    let cart = [];
+
+    function saveShop() { localStorage.setItem("CloudLab_Shop", JSON.stringify(shopData)); }
+    function loadShop() {
+        let saved = localStorage.getItem("CloudLab_Shop");
+        if(saved) {
+            try {
+                let parsed = JSON.parse(saved);
+                if(parsed.categories && parsed.products) shopData = parsed;
+            } catch(e) {}
+        }
+        saveShop();
+    }
+    function saveCart() { localStorage.setItem("CloudLab_Cart", JSON.stringify(cart)); updateCartUI(); }
+    function loadCart() {
+        let saved = localStorage.getItem("CloudLab_Cart");
+        if(saved) { try { cart = JSON.parse(saved); } catch(e) {} }
+        updateCartUI();
+    }
+
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, function(m) { if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
+
+    function renderCategories() {
+        let grid = document.getElementById("categoriesGrid");
+        if(!grid) return;
+        grid.innerHTML = "";
+        for(let cat of shopData.categories) {
+            let card = document.createElement("div");
+            card.className = "cat-card";
+            if(currentCategory === cat.name) card.classList.add("active");
+            card.innerHTML = `<h2>${escapeHtml(cat.name)}</h2><div class="sub">${escapeHtml(cat.sub)}</div>${cat.badge ? `<div class="badge">${escapeHtml(cat.badge)}</div>` : ""}`;
+            card.onclick = (function(catName) { return function() { currentCategory = catName; renderCategories(); renderProducts(); }; })(cat.name);
+            grid.appendChild(card);
+        }
+    }
+
+    function renderProducts() {
+        let title = document.getElementById("currentCategoryTitle");
+        if(title) title.innerText = `📦 ${currentCategory}`;
+        let container = document.getElementById("productsGrid");
+        if(!container) return;
+        let products = shopData.products[currentCategory] || [];
+        if(products.length === 0) {
+            container.innerHTML = "<div style='padding:30px;text-align:center;background:#221b32;border-radius:40px;'>✨ Товаров пока нет</div>";
+            return;
+        }
+        container.innerHTML = "";
+        for(let i = 0; i < products.length; i++) {
+            let prod = products[i];
+            let card = document.createElement("div");
+            card.className = "product-card";
+            card.innerHTML = `
+                <h3>💨 ${escapeHtml(prod.name)}</h3>
+                <div class="price">${escapeHtml(prod.price)}</div>
+                <button class="add-to-cart" data-name="${escapeHtml(prod.name)}" data-price="${escapeHtml(prod.price)}">🛒 В корзину</button>
+                <button class="edit-btn-sm" data-cat="${currentCategory}" data-idx="${i}">✏️ ред.</button>
+            `;
+            container.appendChild(card);
+        }
+        document.querySelectorAll(".add-to-cart").forEach(btn => {
+            btn.addEventListener("click", function() {
+                let name = btn.getAttribute("data-name");
+                let price = btn.getAttribute("data-price");
+                cart.push({ name: name, price: price });
+                saveCart();
+                alert(`➕ ${name} добавлен в корзину`);
+            });
+        });
+        document.querySelectorAll(".edit-btn-sm").forEach(btn => {
+            btn.addEventListener("click", function() {
+                let cat = btn.getAttribute("data-cat");
+                let idx = parseInt(btn.getAttribute("data-idx"));
+                let prod = shopData.products[cat][idx];
+                let newName = prompt("Новое название:", prod.name);
+                if(newName && newName.trim()) prod.name = newName.trim();
+                let newPrice = prompt("Новая цена:", prod.price);
+                if(newPrice !== null) prod.price = newPrice.trim() || prod.price;
+                saveShop();
+                renderProducts();
+                updateAdminSelects();
+            });
+        });
+    }
+
+    function updateCartUI() {
+        let count = document.getElementById("cartCount");
+        if(count) count.innerText = cart.length;
+        let container = document.getElementById("cartItemsList");
+        if(!container) return;
+        if(cart.length === 0) {
+            container.innerHTML = "<div style='text-align:center;padding:20px;'>Корзина пуста</div>";
+            let totalSpan = document.getElementById("cartTotal");
+            if(totalSpan) totalSpan.innerText = "Итого: 0р";
+            return;
+        }
+        let total = 0;
+        container.innerHTML = "";
+        for(let i = 0; i < cart.length; i++) {
+            let item = cart[i];
+            let priceNum = parseInt(item.price) || 0;
+            total += priceNum;
+            let div = document.createElement("div");
+            div.className = "cart-item";
+            div.innerHTML = `<span>${escapeHtml(item.name)}</span><span>${item.price} <button class="remove-item" data-idx="${i}">❌</button></span>`;
+            container.appendChild(div);
+        }
+        let totalSpan = document.getElementById("cartTotal");
+        if(totalSpan) totalSpan.innerText = `Итого: ${total}р`;
+        document.querySelectorAll(".remove-item").forEach(btn => {
+            btn.addEventListener("click", function() {
+                let idx = parseInt(btn.getAttribute("data-idx"));
+                cart.splice(idx, 1);
+                saveCart();
+                updateCartUI();
+            });
+        });
+    }
+
+    async function sendOrderToTelegram(name, telegram, comment, items, total) {
+        let itemsText = items.map(i => `• ${i.name} — ${i.price}`).join("\n");
+        let message = `🛍️ НОВЫЙ ЗАКАЗ CLOUDLAB\n\n👤 Имя: ${name}\n📱 Telegram: @${telegram}\n📝 Комментарий: ${comment || "—"}\n\n📦 Состав:\n${itemsText}\n\n💰 Итого: ${total}р`;
+        let url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        try {
+            let response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message })
+            });
+            let data = await response.json();
+            if(data.ok) {
+                alert("✅ Заказ отправлен! Мы свяжемся с вами в Telegram.");
+                cart = [];
+                saveCart();
+                updateCartUI();
+                document.getElementById("closeCartBtn").click();
+                return true;
+            } else {
+                alert("❌ Ошибка отправки. Проверьте токен и chat ID.");
+                return false;
+            }
+        } catch(e) {
+            alert("❌ Ошибка: " + e.message);
+            return false;
+        }
+    }
+
+    function updateAdminSelects() {
+        let options = "";
+        for(let cat of shopData.categories) {
+            options += `<option value="${escapeHtml(cat.name)}">${escapeHtml(cat.name)}</option>`;
+        }
+        let catSelect = document.getElementById("catSelectForProduct");
+        if(catSelect) catSelect.innerHTML = options;
+        let editCat = document.getElementById("editCatSelect");
+        if(editCat) editCat.innerHTML = options;
+        let delCat = document.getElementById("delCatSelect");
+        if(delCat) delCat.innerHTML = options;
+        
+        if(editCat && editCat.value) {
+            let prods = shopData.products[editCat.value] || [];
+            let prodOptions = "";
+            for(let i = 0; i < prods.length; i++) {
+                prodOptions += `<option value="${i}">${escapeHtml(prods[i].name)} (${escapeHtml(prods[i].price)})</option>`;
+            }
+            let prodSelect = document.getElementById("editProdSelect");
+            if(prodSelect) prodSelect.innerHTML = prodOptions;
+            if(prods.length > 0 && prodSelect && prodSelect.value) {
+                let idx = parseInt(prodSelect.value);
+                if(prods[idx]) {
+                    document.getElementById("editProdName").value = prods[idx].name;
+                    document.getElementById("editProdPrice").value = prods[idx].price;
+                }
+            }
+        }
+    }
+
+    function bindAdminEvents() {
+        let addCat = document.getElementById("addCatBtn");
+        if(addCat) addCat.onclick = function() {
+            let name = document.getElementById("newCatName").value.trim();
+            if(!name) { alert("Введите название"); return; }
+            let sub = document.getElementById("newCatSub").value.trim() || "новое";
+            let badge = document.getElementById("newCatBadge").value.trim() || null;
+            shopData.categories.push({ name: name, sub: sub, badge: badge });
+            shopData.products[name] = [];
+            saveShop();
+            renderCategories();
+            updateAdminSelects();
+            document.getElementById("newCatName").value = "";
+            document.getElementById("newCatSub").value = "";
+            document.getElementById("newCatBadge").value = "";
+        };
+        
+        let addProd = document.getElementById("addProdBtn");
+        if(addProd) addProd.onclick = function() {
+            let cat = document.getElementById("catSelectForProduct").value;
+            let name = document.getElementById("prodName").value.trim();
+            let price = document.getElementById("prodPrice").value.trim();
+            if(!name || !price) { alert("Заполните название и цену"); return; }
+            shopData.products[cat].push({ name: name, price: price });
+            saveShop();
+            renderProducts();
+            updateAdminSelects();
+            document.getElementById("prodName").value = "";
+            document.getElementById("prodPrice").value = "";
+        };
+        
+        let editCat = document.getElementById("editCatSelect");
+        if(editCat) editCat.onchange = function() { updateAdminSelects(); };
+        
+        let editProd = document.getElementById("editProdSelect");
+        if(editProd) editProd.onchange = function() {
+            let cat = document.getElementById("editCatSelect").value;
+            let idx = parseInt(document.getElementById("editProdSelect").value);
+            let prod = shopData.products[cat]?.[idx];
+            if(prod) {
+                document.getElementById("editProdName").value = prod.name;
+                document.getElementById("editProdPrice").value = prod.price;
+            }
+        };
+        
+        let updateBtn = document.getElementById("updateProdBtn");
+        if(updateBtn) updateBtn.onclick = function() {
+            let cat = document.getElementById("editCatSelect").value;
+            let idx = parseInt(document.getElementById("editProdSelect").value);
+            let newName = document.getElementById("editProdName").value.trim();
+            let newPrice = document.getElementById("editProdPrice").value.trim();
+            if(!shopData.products[cat]?.[idx]) { alert("Выберите товар"); return; }
+            if(newName) shopData.products[cat][idx].name = newName;
+            if(newPrice) shopData.products[cat][idx].price = newPrice;
+            saveShop();
+            renderProducts();
+            updateAdminSelects();
+        };
+        
+        let deleteProd = document.getElementById("deleteProdBtn");
+        if(deleteProd) deleteProd.onclick = function() {
+            let cat = document.getElementById("editCatSelect").value;
+            let idx = parseInt(document.getElementById("editProdSelect").value);
+            if(!shopData.products[cat]?.[idx]) { alert("Выберите товар"); return; }
+            shopData.products[cat].splice(idx, 1);
+            saveShop();
+            renderProducts();
+            updateAdminSelects();
+        };
+        
+        let delCat = document.getElementById("delCatBtn");
+        if(delCat) delCat.onclick = function() {
+            let catName = document.getElementById("delCatSelect").value;
+            if(!catName) return;
+            if(confirm(`Удалить категорию "${catName}" и все товары?`)) {
+                let idx = shopData.categories.findIndex(c => c.name === catName);
+                if(idx !== -1) shopData.categories.splice(idx, 1);
+                delete shopData.products[catName];
+                if(currentCategory === catName && shopData.categories.length) currentCategory = shopData.categories[0].name;
+                saveShop();
+                renderCategories();
+                renderProducts();
+                updateAdminSelects();
+            }
+        };
+    }
+
+    let adminAuth = false;
+    let overlayDiv = document.getElementById("adminOverlay");
+    let adminContentDiv = document.getElementById("adminContent");
+    
+    document.getElementById("openAdminBtn").onclick = function() {
+        if(adminAuth) {
+            if(adminContentDiv) adminContentDiv.style.display = "block";
+            if(overlayDiv) overlayDiv.classList.add("open");
+            updateAdminSelects();
+        } else {
+            if(overlayDiv) overlayDiv.classList.add("open");
+            if(adminContentDiv) adminContentDiv.style.display = "none";
+            let pwdInput = document.getElementById("adminPasswordInput");
+            if(pwdInput) pwdInput.value = "";
+        }
+    };
+    
+    document.getElementById("closeAdminBtn").onclick = function() {
+        if(overlayDiv) overlayDiv.classList.remove("open");
+    };
+    
+    document.getElementById("submitPasswordBtn").onclick = function() {
+        let pwd = document.getElementById("adminPasswordInput").value;
+        if(pwd === "21138859") {
+            adminAuth = true;
+            if(adminContentDiv) adminContentDiv.style.display = "block";
+            updateAdminSelects();
+            alert("Доступ разрешён");
+        } else {
+            alert("Неверный пароль!");
+            if(adminContentDiv) adminContentDiv.style.display = "none";
+        }
+    };
+    
+    document.getElementById("openCartBtn").onclick = function() {
+        let cartSide = document.getElementById("cartSidebar");
+        if(cartSide) cartSide.classList.add("open");
+    };
+    
+    document.getElementById("closeCartBtn").onclick = function() {
+        let cartSide = document.getElementById("cartSidebar");
+        if(cartSide) cartSide.classList.remove("open");
+    };
+    
+    document.getElementById("sendOrderBtn").onclick = async function() {
+        let name = document.getElementById("customerName").value.trim();
+        let telegram = document.getElementById("customerTelegram").value.trim();
+        let comment = document.getElementById("customerComment").value;
+        if(!name || !telegram) { alert("Заполните имя и Telegram username"); return; }
+        if(cart.length === 0) { alert("Корзина пуста"); return; }
+        let total = 0;
+        for(let item of cart) { total += parseInt(item.price) || 0; }
+        await sendOrderToTelegram(name, telegram, comment, cart, total);
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerTelegram").value = "";
+        document.getElementById("customerComment").value = "";
+    };
+    
+    loadShop();
+    loadCart();
+    renderCategories();
+    renderProducts();
+    bindAdminEvents();
+    updateAdminSelects();
+</script>
+</body>
+</html>
